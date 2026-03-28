@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Live — Audio + Video</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <span class="gem">✦</span>
+        <span>Gemini Live</span>
+      </div>
+      <div id="status-badge" class="badge badge--idle">Idle</div>
+    </header>
+
+    <!-- Main layout -->
+    <main>
+
+      <!-- Video preview pane -->
+      <section class="video-pane">
+        <div id="video-container" class="video-container">
+          <div class="video-placeholder">
+            <span>📷</span>
+            <p>Enable camera or screen share</p>
+          </div>
+        </div>
+
+        <!-- Video controls -->
+        <div class="video-controls">
+          <button id="btn-camera" class="btn btn--icon" title="Toggle webcam">
+            📷 Camera
+          </button>
+          <button id="btn-screen" class="btn btn--icon" title="Share screen">
+            🖥️ Screen
+          </button>
+        </div>
+      </section>
+
+      <!-- Transcript pane -->
+      <section class="transcript-pane">
+        <div class="transcript-header">
+          <span>Transcript</span>
+          <button id="btn-clear" class="btn btn--ghost btn--sm">Clear</button>
+        </div>
+        <div id="transcript" class="transcript"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom control bar -->
+    <footer>
+      <button id="btn-connect" class="btn btn--primary btn--lg">
+        ▶ Connect
+      </button>
+      <button id="btn-mic" class="btn btn--icon btn--lg" disabled>
+        🎤 Mic On
+      </button>
+      <button id="btn-disconnect" class="btn btn--danger btn--lg" disabled>
+        ■ Disconnect
+      </button>
+    </footer>
+
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
