@@ -25,8 +25,8 @@ export class AudioStreamer {
       audio: {
         sampleRate: 16000,
         channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
+        echoCancellation: false,
+        noiseSuppression: false,
         autoGainControl: true,
         ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
       },

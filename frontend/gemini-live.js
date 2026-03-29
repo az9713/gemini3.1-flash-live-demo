@@ -29,9 +29,10 @@ export class GeminiLiveClient {
    * @param {(status: string) => void} callbacks.onStatus
    * @param {(err: string) => void} callbacks.onError
    */
-  constructor({ onAudio, onTranscript, onStatus, onError }) {
+  constructor({ onAudio, onTranscript, onTurnComplete, onStatus, onError }) {
     this._onAudio = onAudio;
     this._onTranscript = onTranscript;
+    this._onTurnComplete = onTurnComplete || (() => {});
     this._onStatus = onStatus;
     this._onError = onError;
     this._ws = null;
@@ -61,8 +62,9 @@ export class GeminiLiveClient {
       this._sendSetup();
     };
 
-    this._ws.onmessage = (event) => {
-      this._handleMessage(event.data);
+    this._ws.onmessage = async (event) => {
+      const data = event.data instanceof Blob ? await event.data.text() : event.data;
+      this._handleMessage(data);
     };
 
     this._ws.onerror = () => {
@@ -86,7 +88,7 @@ export class GeminiLiveClient {
     if (!this.connected) return;
     this._send({
       realtimeInput: {
-        mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: base64 }],
+        audio: { data: base64, mimeType: "audio/pcm;rate=16000" },
       },
     });
   }
@@ -95,7 +97,7 @@ export class GeminiLiveClient {
     if (!this.connected) return;
     this._send({
       realtimeInput: {
-        mediaChunks: [{ mimeType: "image/jpeg", data: base64 }],
+        video: { data: base64, mimeType: "image/jpeg" },
       },
     });
   }
@@ -165,6 +167,11 @@ export class GeminiLiveClient {
     }
     if (sc.outputTranscription?.text) {
       this._onTranscript("model", sc.outputTranscription.text);
+    }
+
+    // Turn complete — next response should start a new entry
+    if (sc.turnComplete) {
+      this._onTurnComplete();
     }
   }
 }

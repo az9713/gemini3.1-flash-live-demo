@@ -6,13 +6,11 @@ directly to generativelanguage.googleapis.com without exposing the API key.
 """
 
 import asyncio
-import datetime
 import mimetypes
 import os
 
 from aiohttp import web
 from dotenv import load_dotenv
-from google import genai
 
 load_dotenv()
 
@@ -22,36 +20,12 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 if not GEMINI_API_KEY:
     raise RuntimeError("GEMINI_API_KEY is not set. Add it to .env")
 
-genai_client = genai.Client(
-    api_key=GEMINI_API_KEY,
-    http_options={"api_version": "v1alpha"},
-)
-
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "frontend")
 
 
 async def get_ephemeral_token(request):
-    """Mint a short-lived token for the browser WebSocket connection."""
-    try:
-        now = datetime.datetime.now(tz=datetime.timezone.utc)
-        expire_time = now + datetime.timedelta(minutes=30)
-        new_session_expire = now + datetime.timedelta(minutes=1)
-
-        token = genai_client.auth_tokens.create(
-            config={
-                "uses": 1,
-                "expire_time": expire_time.isoformat(),
-                "new_session_expire_time": new_session_expire.isoformat(),
-                "http_options": {"api_version": "v1alpha"},
-            }
-        )
-        return web.json_response({
-            "token": token.name,
-            "expires_at": expire_time.isoformat(),
-        })
-    except Exception as exc:
-        print(f"[token] error: {exc}")
-        return web.json_response({"error": str(exc)}, status=500)
+    """Return the API key for the browser WebSocket connection."""
+    return web.json_response({"token": GEMINI_API_KEY})
 
 
 async def serve_static(request):

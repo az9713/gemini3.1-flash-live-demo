@@ -37,14 +37,21 @@ function setStatus(text, type = "idle") {
 
 function addTranscript(role, text) {
   if (!text.trim()) return;
-  const entry = document.createElement("div");
-  entry.className = `transcript-entry transcript-entry--${role}`;
-  const label = document.createElement("div");
-  label.className = "label";
-  label.textContent = role === "user" ? "You" : "Gemini";
-  entry.appendChild(label);
-  entry.appendChild(document.createTextNode(text));
-  transcript.appendChild(entry);
+  // Append to the last entry if same role, otherwise create a new one
+  const last = transcript.lastElementChild;
+  if (last && last.dataset.role === role) {
+    last.lastChild.textContent += text;
+  } else {
+    const entry = document.createElement("div");
+    entry.className = `transcript-entry transcript-entry--${role}`;
+    entry.dataset.role = role;
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = role === "user" ? "You" : "Gemini";
+    entry.appendChild(label);
+    entry.appendChild(document.createTextNode(text));
+    transcript.appendChild(entry);
+  }
   transcript.scrollTop = transcript.scrollHeight;
 }
 
@@ -87,6 +94,11 @@ async function connect() {
   gemini = new GeminiLiveClient({
     onAudio: (base64) => audioPlayer.play(base64),
     onTranscript: (role, text) => addTranscript(role, text),
+    onTurnComplete: () => {
+      // Force the next Gemini message to start a new transcript entry
+      const last = transcript.lastElementChild;
+      if (last && last.dataset.role === "model") last.dataset.role = "model-done";
+    },
     onStatus: (msg) => {
       const isLive = msg.toLowerCase().includes("start talking");
       setStatus(msg, isLive ? "live" : "loading");

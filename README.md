@@ -2,6 +2,8 @@
 
 A single-page web app showcasing the **Gemini 3.1 Flash Live** model via the **Gemini Live API**. Stream your microphone and webcam (or screen) directly to Gemini and get real-time spoken responses back — all with low latency, barge-in support, and live transcription.
 
+![Demo](docs/demo.jpg)
+
 ---
 
 ## Inspiration
@@ -133,3 +135,4 @@ Then open **http://localhost:8000** in Chrome.
 - [Gemini Live API Docs](https://ai.google.dev/gemini-api/docs/live-api)
 - [google-gemini/gemini-live-api-examples](https://github.com/google-gemini/gemini-live-api-examples)
 - [Nate Herk's YouTube Channel](https://www.youtube.com/@nateherk)
+- [Debugging Notes](docs/DEBUGGING.md) — problems encountered integrating the Gemini Live API and how they were resolved
