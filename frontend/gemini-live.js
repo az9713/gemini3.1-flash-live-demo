@@ -1,6 +1,6 @@
 /**
  * gemini-live.js
- * WebSocket client for the Gemini Live API (ephemeral-token approach).
+ * WebSocket client for Gemini Live API via a local backend WebSocket gateway.
  *
  * Usage:
  *   const client = new GeminiLiveClient({ onAudio, onTranscript, onStatus, onError });
@@ -9,9 +9,6 @@
  *   client.sendImage(base64);
  *   client.disconnect();
  */
-
-const WS_BASE =
-  "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent";
 
 const MODEL = "models/gemini-3.1-flash-live-preview";
 
@@ -39,23 +36,24 @@ export class GeminiLiveClient {
     this.connected = false;
   }
 
-  /** Fetch ephemeral token from our backend, then open WebSocket. */
+  /** Fetch one-time backend ticket, then open local WebSocket proxy. */
   async connect() {
-    this._onStatus("Fetching token…");
-    let token;
+    this._onStatus("Fetching session ticket…");
+    let ticket;
     try {
-      const res = await fetch("/api/token", { method: "POST" });
+      const res = await fetch("/api/ws-ticket", { method: "POST" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.error) throw new Error(data.error);
-      token = data.token;
+      ticket = data.ticket;
     } catch (err) {
-      this._onError(`Token error: ${err.message}`);
+      this._onError(`Session ticket error: ${err.message}`);
       return;
     }
 
-    this._onStatus("Connecting to Gemini…");
-    const url = `${WS_BASE}?key=${encodeURIComponent(token)}`;
+    this._onStatus("Connecting to backend gateway…");
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const url = `${protocol}//${window.location.host}/ws/live?ticket=${encodeURIComponent(ticket)}`;
     this._ws = new WebSocket(url);
 
     this._ws.onopen = () => {
